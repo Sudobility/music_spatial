@@ -7,7 +7,7 @@
       "devDependencies": {
         "@eslint/js": "~10.0.1",
         "@react-three/fiber": "~9.8.2",
-        "@sudobility/music_spatial_core": "^0.0.40",
+        "@sudobility/music_spatial_core": ">=0.0.40",
         "@sudobility/music_types": "^0.13.74",
         "@testing-library/react": "~16.3.3",
         "@types/react": "~19.3.0",
@@ -29,7 +29,7 @@
       },
       "peerDependencies": {
         "@react-three/fiber": "^9.0.0",
-        "@sudobility/music_spatial_core": "^0.0.40",
+        "@sudobility/music_spatial_core": ">=0.0.40",
         "@sudobility/music_types": "^0.13.74",
         "@sudobility/types": "^1.11.3",
         "react": ">=18",
