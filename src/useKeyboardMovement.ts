@@ -1,42 +1,20 @@
-/** One fixed navigation step per arrow-key event, separate from dragging. */
+/** Arrow-key movement on web: a `keydown` listener on `window`. */
 import { useEffect, useRef } from 'react';
-import {
-  stepListener,
-  type MovementInput,
-} from '@sudobility/music_spatial_core';
 import type { UnpluggedListener } from '@sudobility/music_types';
+import {
+  listenerForArrowKey,
+  type KeyMovementProps,
+  type UseKeyboardMovementOptions,
+} from './keyMovement';
 
-export const KEY_TURN_DEG = 15;
-export const KEY_WALK_METERS = 0.5;
-
-const KEY_TO_AXIS: Record<string, MovementInput> = {
-  ArrowUp: { forward: 1, strafe: 0, turn: 0 },
-  ArrowDown: { forward: -1, strafe: 0, turn: 0 },
-  ArrowLeft: { forward: 0, strafe: 0, turn: -1 },
-  ArrowRight: { forward: 0, strafe: 0, turn: 1 },
-};
-const KEY_STEP_SPEED = {
-  metersPerSecond: KEY_WALK_METERS,
-  degreesPerSecond: KEY_TURN_DEG,
-};
-
-export interface UseKeyboardMovementOptions {
-  readonly enabled?: boolean;
-}
-
-export function listenerForArrowKey(
-  listener: UnpluggedListener,
-  key: string
-): UnpluggedListener {
-  const input = KEY_TO_AXIS[key];
-  return input ? stepListener(listener, input, 1, KEY_STEP_SPEED) : listener;
-}
+/** Nothing to spread on web: the listener is the window's. */
+const NO_PROPS: KeyMovementProps = Object.freeze({});
 
 export function useKeyboardMovement(
   listener: UnpluggedListener,
   onMove: (next: UnpluggedListener) => void,
   options?: UseKeyboardMovementOptions
-): void {
+): KeyMovementProps {
   const listenerRef = useRef(listener);
   listenerRef.current = listener;
   const onMoveRef = useRef(onMove);
@@ -54,4 +32,6 @@ export function useKeyboardMovement(
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [options?.enabled]);
+
+  return NO_PROPS;
 }

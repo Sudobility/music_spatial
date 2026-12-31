@@ -1,0 +1,10 @@
+{
+  // The React Native Windows program: `./X` is `X.windows.ts(x)`, then
+  // `X.native.ts(x)`, as Metro resolves it there.
+  "extends": "./tsconfig.native.json",
+  "compilerOptions": {
+    "moduleSuffixes": [".windows", ".native", ""]
+  },
+  "include": ["src/index.ts"],
+  "exclude": ["node_modules", "dist"]
+}

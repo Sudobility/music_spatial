@@ -1,0 +1,12 @@
+{
+  // The React Native program (iOS, Android, macOS), resolved as Metro
+  // resolves it: `./X` is `X.native.ts(x)` where there is one. Type-check
+  // only; React Native is shipped src/.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2022"],
+    "moduleSuffixes": [".native", ""]
+  },
+  "include": ["src/index.ts"],
+  "exclude": ["node_modules", "dist"]
+}

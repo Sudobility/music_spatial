@@ -1,10 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import {
-  KEY_TURN_DEG,
-  KEY_WALK_METERS,
-  useKeyboardMovement,
-} from './useKeyboardMovement';
+import { KEY_TURN_DEG, KEY_WALK_METERS } from './keyMovement';
+import { useKeyboardMovement } from './useKeyboardMovement';
 
 const LISTENER = { x: 0, z: 0, facingDeg: 0 };
 

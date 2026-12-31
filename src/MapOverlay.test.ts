@@ -1,7 +1,8 @@
 import { createElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
-import { MapOverlay, type MapOverlayProps } from './MapOverlay';
+import { MapOverlay } from './MapOverlay';
+import type { MapOverlayProps } from './MapOverlay.types';
 
 const BASE: MapOverlayProps = {
   tracks: [],

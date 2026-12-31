@@ -13,19 +13,14 @@ import {
   ICON_VIEWBOX,
   ICON_STROKE_WIDTH,
 } from '@sudobility/music_types';
-import type { Track } from '@sudobility/music_types';
 import { performerForTrack } from '@sudobility/music_spatial_core';
-
-export interface InstrumentGlyphProps {
-  readonly track: Pick<Track, 'clef' | 'midiProgram'>;
-  readonly className?: string;
-  readonly size?: number;
-}
+import type { InstrumentGlyphProps } from './InstrumentGlyph.types';
 
 export function InstrumentGlyph({
   track,
-  className,
+  color = 'currentColor',
   size = 20,
+  className,
 }: InstrumentGlyphProps) {
   // A vocal track stands on the stage as a singer, and is marked as one.
   const art = performerForTrack(track)?.icon ?? trackInstrumentIcon(track);
@@ -35,7 +30,7 @@ export function InstrumentGlyph({
       height={size}
       viewBox={`0 0 ${ICON_VIEWBOX} ${ICON_VIEWBOX}`}
       fill="none"
-      stroke="currentColor"
+      stroke={color}
       strokeWidth={ICON_STROKE_WIDTH}
       strokeLinecap="round"
       strokeLinejoin="round"

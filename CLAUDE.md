@@ -2,18 +2,30 @@
 
 ## What this is
 
-`@sudobility/music_spatial` — a web-only React library: a first-person 3D
-"Spatial" stage view of a Moosiac score (Three.js via `@react-three/fiber`),
-with a 2D map overlay for rearranging players/listener. Published to **GitHub
-Packages** (not public npm). Consumed by a host app; there is no runnable app
-here.
+`@sudobility/music_spatial` — one React library for **web and React Native**:
+a first-person 3D "Spatial" stage view of a Moosiac score (one wireframe
+instrument per track, lit while sounding), with a 2D map overlay for
+rearranging players/listener, stage dragging, arrow-key movement and Wander.
+Published to **GitHub Packages** (not public npm). Consumed by a host app;
+there is no runnable app here.
+
+It is the merge of the web `music_spatial` (0.0.48) and
+`@sudobility/music_spatial_rn` (0.0.52), which it replaces. Both platforms
+export the same names with the same props.
 
 ## Stack
 
-- TypeScript, React 19, `three` + `@react-three/fiber` (web DOM renderer).
+- TypeScript, React 19. The 3D surface is `@sudobility/ui/threed`'s `Scene3D`
+  (three.js: `WebGLRenderer` on web, `WebGPURenderer` on `react-native-webgpu`
+  on iOS/Android/macOS). **Windows draws with `LineScene`
+  (`@sudobility/windows_canvas_rn`, Direct3D 11) for now** — see below.
+- React Native input: `react-native-gesture-handler` + `react-native-reanimated`
+  + `react-native-worklets` (UI thread), `react-native-svg` for the map —
+  except Windows (see gotchas). Web: pointer events and DOM SVG.
 - **Bun** is the package manager and script runner.
-- Build: `tsc` (ESM only) + a post-build import-rewrite script.
-- Tests: Vitest (`jsdom`).
+- Build: `tsc` (ESM only, web files only) + a post-build import-rewrite
+  script. React Native is shipped `src/` (`"react-native": "./src/index.ts"`).
+- Tests: Vitest, three projects (web, native, windows), all in `jsdom`.
 - All the real logic (scene composition, geometry, movement, map math) lives in
   the peer dep `@sudobility/music_spatial_core`; this package is a thin
   rendering + raw-input layer over it.
@@ -23,32 +35,101 @@ here.
 ```bash
 bun install            # needs GH_PACKAGES_READ_TOKEN (read:packages) for @sudobility scope
 bun run build          # tsc -p tsconfig.esm.json && node scripts/fix-esm-imports.mjs
-bun run test:unit      # vitest run
-bun run typecheck      # tsc --noEmit
-bun run lint           # eslint src
-bun run format:check   # prettier --check src
+bun run test:unit      # vitest run (three projects)
+bun run typecheck      # tsc ×4: web, native, windows, tests
+bun run lint           # eslint src tests
+bun run format:check   # prettier --check src tests
 bun run verify         # format:check + typecheck + lint + test:unit + build (full gate; also prepublishOnly)
 ```
 
-## Architecture
+Until `@sudobility/ui` ≥ 0.0.8 (the first with `Scene3D`) is published, install
+it from its working tree after every `bun install`:
+`../ui/scripts/dev-sync.sh ../ui .` (build `ui` first). The devDependency
+range is `>=0.0.7` only so that `bun install` resolves meanwhile; raise it to
+`>=0.0.8` once that is published.
 
-- `SpatialView.tsx` — top-level public component. Composes `SpatialCanvas` +
-  `MapOverlay` + the input hooks. Owns wander state and the "facing track"
-  effect with hysteresis.
-- `SpatialCanvas.tsx` — the `@react-three/fiber` `<Canvas>`. `StageCamera`
-  installs fiber's intrinsic `<perspectiveCamera>` as the default (replaced
-  drei). One `<lineSegments>` + material per track (core merges a model's
-  strokes into one geometry → one draw call). Stage grid/ring/fog drawn here
-  (purely visual); everything else comes from core.
-- `MapOverlay.tsx` — standalone 2D overlay, no store/i18n/theme of its own;
-  draws in translucent greys and takes text colour from the host via
-  `currentColor`. Drag math from core.
-- `useSpatialScene.ts` — the memo boundaries. `instruments` is keyed on roster +
-  arrangement + lit set; `camera` on the listener alone. Keep these split: a
-  walking frame must not rebuild instrument geometry.
-- Input hooks: `useKeyboardMovement` (arrows: 15° turn, 0.5 m step),
-  `useStageDrag` (pointer turns view), `useWander` (rAF random walk; every step is
-  committed through `onMoveListener` — there is no separate wander position).
+## Platform files — one interface
+
+A thing whose implementation differs per platform is a **pair behind one
+types file**; bundlers pick the file, `src/index.ts` is the same for all:
+
+| Interface | Web | React Native | Windows only |
+| --- | --- | --- | --- |
+| `SpatialView.types.ts` | `SpatialView.tsx` (div, pointer handlers) | `SpatialView.native.tsx` (View, gesture detector, macOS/Windows drag surfaces, focus for keys) | |
+| `SpatialCanvas.types.ts` | `SpatialCanvas.tsx` | `SpatialCanvas.native.tsx` | `SpatialCanvas.windows.tsx` (`LineScene`) |
+| `MapOverlay.types.ts` | `MapOverlay.tsx` (DOM SVG, pointer capture, keyboard nudge) | `MapOverlay.native.tsx` (react-native-svg, one `Gesture.Pan`; responder drag on Windows) | |
+| `InstrumentGlyph.types.ts` | `InstrumentGlyph.tsx` | `InstrumentGlyph.native.tsx` | |
+| `stageDragOptions.ts` (`UseStageDrag`, `StageDrag`) | `useStageDrag.ts` (commits every move) | `useStageDrag.native.ts` (worklet preview, commit on release) | `useStageDrag.windows.ts` (JS-thread preview) |
+| `keyMovement.ts` (`UseKeyboardMovement`) | `useKeyboardMovement.ts` (`window` keydown) | `useKeyboardMovement.native.ts` (key props for a focusable view) | |
+| (internal) | | `useLiveListener.native.ts` (Reanimated reaction) | `useLiveListener.windows.ts` (no-op) |
+| (internal, RN only) | | `usePointerDrag.native.ts`, `StagePointerSurface.native.tsx` | |
+
+Shared by every platform: `stage.ts` (the three.js scene: grid, ring, fog,
+one `LineSegments` per track), `useStage.ts` (keeps it current, asks the
+surface for a frame per change), `useSpatialScene.ts` (memo boundaries),
+`useWander.ts`, `keyMovement.ts`, `stageDragOptions.ts`.
+
+Rules:
+
+- **Resolution.** Web bundlers and `tsc` read `X.tsx`; Metro reads
+  `X.native.tsx` (and `X.windows.tsx` first on Windows) from `src/`. Always
+  import `./X`, never `./X.native`. `tsconfig.native.json` and
+  `tsconfig.windows.json` type-check those two programs with `moduleSuffixes`;
+  the web build excludes every `*.native.*` and `*.windows.*` file.
+- **Props live in `*.types.ts` only.** A platform file never declares its own
+  props. A prop one platform has no use for stays in the interface and is
+  documented there as ignored (`liveListener`, `onDragPreview`, `className` on
+  the native glyph).
+- **Public hooks are re-typed in `index.ts`** to the shared signature
+  (`UseStageDrag`, `UseKeyboardMovement`), so the published `.d.ts` (built
+  from the web program) is true on React Native too. Internal code imports the
+  platform file directly and sees its full return type.
+- **Never import a native module from a shared or web file**, and never a
+  DOM-only API from a shared or native one.
+- A new public name goes in `src/index.ts` **and** `tests/public-names.ts`;
+  `tests/parity.test.ts` runs in all three projects and fails when a platform
+  exports anything else.
+- **A platform-only feature stays that platform's**: it lives in that
+  platform's file, and the other platform keeps what it has. Nothing is
+  removed from one platform because the other lacks it.
+
+## Windows: on `LineScene` for now
+
+`@sudobility/ui/threed` reaches Windows through `@sudobility/threejs_windows`
+(WebGPU on Direct3D 12), **whose native code has never been compiled or
+run**. So the Windows stage stays on what works today:
+`SpatialCanvas.windows.tsx`, the Direct3D 11 `LineScene` of
+`@sudobility/windows_canvas_rn`, taking the same props.
+
+**Switching Windows to the shared `Scene3D` path is deleting
+`src/SpatialCanvas.windows.tsx`.** Metro then resolves `./SpatialCanvas` to
+`SpatialCanvas.native.tsx` on Windows, which imports no Reanimated
+(`useLiveListener.windows.ts` is already there for that). After deleting it:
+drop `@sudobility/windows_canvas_rn` from the peers if `MapOverlay` no longer
+needs it (it does not import it today), change the Windows expectations in
+`tests/native.test.ts`, and remove the `windows-canvas` stub. Keep
+`useStageDrag.windows.ts`: that one is about Reanimated, not the renderer.
+
+## Behaviour that differs by platform, on purpose
+
+Each platform does what it did before the merge:
+
+- **Stage drag.** Web commits the heading through `onMoveListener` on every
+  move (no preview). React Native previews locally (UI thread, `liveListener`)
+  and commits once on release; Windows previews on the JS thread.
+- **Wander.** Web commits every step through `onMoveListener`. React Native
+  shows the walk as a local preview and commits nothing.
+- **Map drag.** Web commits as it moves (throttled). React Native reports
+  `onDragPreview` and commits on release.
+- **Map size.** 220 wide on web, 200 on React Native; touch targets 36/34 vs 44.
+- **Keys.** Web listens on `window`; the map also nudges with arrows when
+  focused. React Native takes keys on the focused root view (macOS, Windows).
+- **macOS mouse drag** needs the host app's native `SpatialMouseDragView`
+  (`requireNativeComponent`); it is the app's, not this package's.
+- **Tone mapping.** The web stage keeps `@react-three/fiber`'s default ACES
+  filmic tone mapping (`SpatialCanvas.tsx`, `onReady`); React Native draws
+  the palette's colours untouched, as before. Delete that `onReady` to make
+  web match.
 
 ## Key conventions / contracts
 
@@ -58,8 +139,13 @@ bun run verify         # format:check + typecheck + lint + test:unit + build (fu
   (a `ReadonlySet<string>`) every render — this package never reads player state.
 - `locked` disables drag-to-rearrange only; walking is never locked (it's a read
   of the score, not an edit).
-- ESM-only build. Public exports are defined in `src/index.ts` — update it when
-  adding/removing public API.
+- **Draw on change only.** `Scene3D` runs `frameloop="demand"`; `useStage`
+  mutates the scene and calls `invalidate()`. Anything that should animate
+  must arrive as a new prop (listener, lit set, dragged instrument). The old
+  `always` loop starved the app's keyboard ticker.
+- Keep the memo split of `useSpatialScene.ts`: a walking frame must not
+  rebuild instrument geometry.
+- `stage.ts` imports `three`, never `three/webgpu`.
 - Formatting is Prettier's job (single quotes, `arrowParens: avoid`, 80 cols);
   ESLint's `prettier/prettier` enforces it. Many react-hooks and
   `no-non-null-assertion` rules are intentionally off (see `eslint.config.mjs`).
@@ -69,6 +155,15 @@ bun run verify         # format:check + typecheck + lint + test:unit + build (fu
 - **Install needs the GitHub Packages token.** `.npmrc` routes `@sudobility` to
   `npm.pkg.github.com`; without `GH_PACKAGES_READ_TOKEN` configured, `bun
   install` fails to resolve the peer deps.
+- **React Native reads `src/`, not `dist/`.** A compiled entry would carry
+  explicit `./SpatialCanvas.js` specifiers (the ESM fixer adds them), and
+  Metro resolves a specifier that names an existing file exactly, without
+  trying `.windows`/`.native` variants. Source keeps the imports
+  extensionless, so the platform files are chosen.
+- **An RN host must resolve `three` and `three/webgpu` to one build**
+  (`three/build/three.webgpu.js`, a Metro `resolveRequest`, as
+  `music_app_rn/metro.config.js` has), so core's geometries and the WebGPU
+  renderer share classes.
 - **`music_spatial_core` is inlined in `vitest.config.ts`** (`server.deps.inline`).
   Core is compiled with extensionless relative imports, which Node's ESM
   resolver refuses; inlining routes it through Vite. Do NOT "fix" core upstream
@@ -77,13 +172,17 @@ bun run verify         # format:check + typecheck + lint + test:unit + build (fu
   resolution) emits extensionless specifiers that Node's ESM loader rejects; the
   script rewrites them in `dist`. It's idempotent and never fails on an
   unresolved specifier.
-- **`frameloop="demand"`** on the Canvas: frames draw only on change. Anything
-  that should animate must arrive as a new prop/commit (listener, lit set,
-  dragged instrument). The old `always` loop starved the app's keyboard ticker.
+- **Rendering is not unit-tested.** jsdom has no WebGL (the web `Scene3D`
+  mounts an empty canvas and logs jsdom's "not implemented"); the native
+  projects run against `tests/stubs`. Tests cover the scene objects
+  (`stage.test.ts`), the hooks, the composition of each platform's
+  `SpatialView`, and export parity.
+- **Windows has no gesture-handler gestures and no Reanimated.** It drags
+  through the responder system (`usePointerDrag`, `StagePointerSurface`); read
+  the note in `usePointerDrag.native.ts` before touching it.
 
 ## Stale doc
 
-`docs/SPEC.md` is the original design spec and opens by calling itself "draft,
-not implemented" — that is historical. The code in `src/` is fully implemented;
-the spec's "link: dependency" dev note is also outdated (core is now a normal
-`^0.0.32` range). Trust the code and README over SPEC.md.
+`docs/SPEC.md` is the original web design spec and opens by calling itself
+"draft, not implemented" — that is historical, and it predates the merge. Trust
+the code and README over SPEC.md.

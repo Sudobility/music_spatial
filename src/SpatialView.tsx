@@ -9,48 +9,14 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { facingTrackId, trackColors } from '@sudobility/music_spatial_core';
-import type {
-  Score,
-  UnpluggedListener,
-  UnpluggedPoint,
-} from '@sudobility/music_types';
+import type { UnpluggedListener } from '@sudobility/music_types';
 import { SpatialCanvas } from './SpatialCanvas';
-import {
-  MapOverlay,
-  MAP_BUTTONS_WIDTH,
-  type MapOverlayLabels,
-} from './MapOverlay';
+import { MapOverlay, MAP_BUTTONS_WIDTH } from './MapOverlay';
+import type { SpatialViewProps } from './SpatialView.types';
 import { useKeyboardMovement } from './useKeyboardMovement';
 import { useStageDrag } from './useStageDrag';
 import { useWander } from './useWander';
 import { useEffectiveArrangement } from './useSpatialScene';
-
-export interface SpatialViewProps {
-  readonly score: Score;
-  /** Track ids with an active note right now. Recomputed by the caller each
-   *  tick/render from the player — this package never reads audio state. */
-  readonly soundingTrackIds: ReadonlySet<string>;
-  /** Disables drag-to-rearrange on the map overlay. Walking is never locked
-   *  by this — it's a read of the score, not an edit to it. */
-  readonly locked?: boolean;
-  /** Map overlay visibility. Default true. */
-  readonly showMap?: boolean;
-  readonly onMoveListener: (patch: Partial<UnpluggedListener>) => void;
-  readonly onMoveTrack: (trackId: string, point: UnpluggedPoint) => void;
-  readonly onResetArrangement?: () => void;
-  readonly mapLabels?: MapOverlayLabels;
-  /** Stage background colour for the 3D view. Default: a dark blue-grey. */
-  readonly stageBackground?: string;
-  /**
-   * Called when the instrument the listener is facing changes — the
-   * nearest one within the field of view, with hysteresis so standing
-   * between two does not flicker (see core's `facingTrackId`). A host
-   * follows it with its active track. Called with null only when the
-   * listener turns away from everything.
-   */
-  readonly onFacingTrackChange?: (trackId: string | null) => void;
-  readonly className?: string;
-}
 
 const MAP_WIDTH = 220;
 
@@ -64,6 +30,7 @@ export function SpatialView({
   onResetArrangement,
   mapLabels,
   stageBackground,
+  color,
   onFacingTrackChange,
   className,
 }: SpatialViewProps) {
@@ -177,6 +144,7 @@ export function SpatialView({
             wandering={wandering}
             onWanderingChange={setWandering}
             labels={mapLabels}
+            color={color}
           />
         </div>
       )}

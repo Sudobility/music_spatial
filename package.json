@@ -1,7 +1,7 @@
 {
   "name": "@sudobility/music_spatial",
-  "version": "0.0.48",
-  "description": "First-person 3D 'Spatial' stage view for Moosiac scores (web/Three.js) — wireframe instrument models, arrangement map overlay, movement.",
+  "version": "0.1.1",
+  "description": "First-person 3D 'Spatial' stage view for Moosiac scores on web and React Native — wireframe instrument models drawn with three.js through @sudobility/ui/threed (WebGL on web, WebGPU on iOS/Android/macOS, Direct3D on Windows), arrangement map overlay, stage dragging, movement.",
   "type": "module",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
@@ -9,52 +9,100 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
+      "react-native": "./src/index.ts",
       "import": "./dist/index.js",
       "default": "./dist/index.js"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "files": [
-    "dist"
+    "dist",
+    "src",
+    "!src/**/*.test.ts",
+    "!src/**/*.test.tsx",
+    "README.md"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.esm.json && node scripts/fix-esm-imports.mjs",
     "clean": "rimraf dist",
     "test:unit": "vitest run",
     "test:watch": "vitest",
-    "lint": "eslint src",
-    "format": "prettier --write \"src/**/*.{ts,tsx}\"",
-    "format:check": "prettier --check \"src/**/*.{ts,tsx}\"",
-    "typecheck": "tsc --noEmit",
+    "lint": "eslint src tests",
+    "format": "prettier --write \"src/**/*.{ts,tsx}\" \"tests/**/*.{ts,tsx}\"",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx}\" \"tests/**/*.{ts,tsx}\"",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.native.json && tsc --noEmit -p tsconfig.windows.json && tsc --noEmit -p tsconfig.test.json",
     "verify": "bun run format:check && bun run typecheck && bun run lint && bun run test:unit && bun run build",
     "prepublishOnly": "bun run clean && bun run verify"
   },
   "peerDependencies": {
-    "@react-three/fiber": "^9.0.0",
-    "@sudobility/music_spatial_core": ">=0.0.40",
-    "@sudobility/music_types": "^0.13.74",
+    "@sudobility/music_spatial_core": ">=0.0.41",
+    "@sudobility/music_types": "^0.13.75",
+    "@sudobility/types": "^1.11.3",
+    "@sudobility/ui": ">=0.0.12",
+    "@sudobility/windows_canvas_rn": "^0.2.16",
     "react": ">=18",
     "react-dom": ">=18",
-    "three": "^0.160.0",
-    "@sudobility/types": "^1.11.3"
+    "react-native": ">=0.74",
+    "react-native-gesture-handler": ">=2",
+    "react-native-reanimated": ">=4",
+    "react-native-svg": ">=13",
+    "react-native-webgpu": ">=0.19.0",
+    "react-native-worklets": ">=0.5",
+    "three": ">=0.170"
+  },
+  "peerDependenciesMeta": {
+    "@sudobility/windows_canvas_rn": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    },
+    "react-native": {
+      "optional": true
+    },
+    "react-native-gesture-handler": {
+      "optional": true
+    },
+    "react-native-reanimated": {
+      "optional": true
+    },
+    "react-native-svg": {
+      "optional": true
+    },
+    "react-native-webgpu": {
+      "optional": true
+    },
+    "react-native-worklets": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@eslint/js": "~10.0.1",
-    "@react-three/fiber": "~9.8.2",
-    "@sudobility/music_spatial_core": ">=0.0.40",
-    "@sudobility/music_types": "^0.13.74",
+    "@sudobility/music_spatial_core": ">=0.0.41",
+    "@sudobility/music_types": "^0.13.75",
+    "@sudobility/ui": ">=0.0.12",
+    "@sudobility/windows_canvas_rn": "^0.2.16",
     "@testing-library/react": "~16.3.3",
     "@types/react": "~19.3.0",
     "@types/three": "~0.186.0",
     "@typescript-eslint/eslint-plugin": "~8.72.0",
     "@typescript-eslint/parser": "~8.72.0",
+    "@webgpu/types": "0.1.21",
     "eslint": "~10.13.0",
     "eslint-config-prettier": "~10.1.8",
     "eslint-plugin-prettier": "~5.5.7",
     "globals": "~17.13.0",
     "jsdom": "~30.1.3",
+    "nativewind": "~4.2.7",
     "prettier": "~3.9.10",
     "react": "~19.3.1",
     "react-dom": "~19.3.1",
+    "react-native": "~0.83.10",
+    "react-native-gesture-handler": "~2.33.1",
+    "react-native-reanimated": "4.2.2",
+    "react-native-svg": "~15.16.0",
+    "react-native-webgpu": "0.19.2",
+    "react-native-worklets": "0.7.4",
     "rimraf": "~6.1.3",
     "three": "~0.186.1",
     "typescript": "~6.0.3",
@@ -67,5 +115,6 @@
     "type": "git",
     "url": "https://github.com/Sudobility/music_spatial.git"
   },
-  "license": "BUSL-1.1"
+  "license": "BUSL-1.1",
+  "react-native": "./src/index.ts"
 }

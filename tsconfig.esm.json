@@ -16,7 +16,9 @@
     "node_modules",
     "dist",
     "**/*.test.ts",
-    "**/*.test-d.ts",
-    "src/test-helpers.ts"
+    "**/*.native.ts",
+    "**/*.native.tsx",
+    "**/*.windows.ts",
+    "**/*.windows.tsx"
   ]
 }

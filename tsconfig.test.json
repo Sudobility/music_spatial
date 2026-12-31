@@ -1,0 +1,7 @@
+{
+  // The tests, which no other program includes.
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "rootDir": "." },
+  "include": ["src/**/*.test.ts", "tests/**/*"],
+  "exclude": ["node_modules", "dist"]
+}

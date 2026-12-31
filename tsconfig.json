@@ -1,4 +1,8 @@
 {
+  // The web program: what `bun run build` compiles into dist/ (through
+  // tsconfig.esm.json) and what `./X` means to a web bundler. The React
+  // Native and Windows programs are tsconfig.native.json and
+  // tsconfig.windows.json; `bun run typecheck` runs all of them.
   "compilerOptions": {
     "ignoreDeprecations": "6.0",
     "target": "ES2022",
@@ -21,5 +25,14 @@
     "useDefineForClassFields": true
   },
   "include": ["src/**/*"],
-  "exclude": ["node_modules", "dist", "**/*.test.ts"]
+  "exclude": [
+    "node_modules",
+    "dist",
+    "**/*.test.ts",
+    // React Native's files: Metro reads them from src/, never from dist/.
+    "**/*.native.ts",
+    "**/*.native.tsx",
+    "**/*.windows.ts",
+    "**/*.windows.tsx"
+  ]
 }

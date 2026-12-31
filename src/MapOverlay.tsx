@@ -31,7 +31,6 @@ import {
   useThrottledCommit,
   UNPLUGGED_RADIUS,
   type OverlayGeometry,
-  type TrackColor,
 } from '@sudobility/music_spatial_core';
 import type {
   Track,
@@ -39,14 +38,7 @@ import type {
   UnpluggedPoint,
 } from '@sudobility/music_types';
 import { InstrumentGlyph } from './InstrumentGlyph';
-
-export interface MapOverlayLabels {
-  readonly stage?: string;
-  readonly listener?: string;
-  readonly turnHandle?: string;
-  readonly reset?: string;
-  readonly wander?: string;
-}
+import type { MapOverlayLabels, MapOverlayProps } from './MapOverlay.types';
 
 const DEFAULT_LABELS: Required<MapOverlayLabels> = {
   stage: 'Stage arrangement',
@@ -55,28 +47,6 @@ const DEFAULT_LABELS: Required<MapOverlayLabels> = {
   reset: 'Reset arrangement',
   wander: 'Wander',
 };
-
-export interface MapOverlayProps {
-  readonly tracks: readonly Pick<
-    Track,
-    'id' | 'name' | 'instrumentName' | 'clef' | 'midiProgram'
-  >[];
-  /** Per-track colours, keyed by id — `trackColors()` from core. */
-  readonly colors: Readonly<Record<string, TrackColor>>;
-  readonly listener: UnpluggedListener;
-  readonly trackPositions: Readonly<Record<string, UnpluggedPoint>>;
-  /** Tracks sounding right now — drawn in full colour; the rest in their grey tint. */
-  readonly soundingTrackIds?: ReadonlySet<string>;
-  readonly locked?: boolean;
-  readonly onMoveListener: (patch: Partial<UnpluggedListener>) => void;
-  readonly onMoveTrack: (trackId: string, point: UnpluggedPoint) => void;
-  readonly onResetArrangement?: () => void;
-  /** Random walking, when the host offers it. */
-  readonly wandering?: boolean;
-  readonly onWanderingChange?: (wandering: boolean) => void;
-  readonly labels?: MapOverlayLabels;
-  readonly className?: string;
-}
 
 /** How far past the default half-circle's own radius the visible stage
  *  extends, and the max distance a drag can reach. */
@@ -284,6 +254,7 @@ export function MapOverlay({
   wandering = false,
   onWanderingChange,
   labels,
+  color,
   className,
 }: MapOverlayProps) {
   const t = { ...DEFAULT_LABELS, ...labels };
@@ -344,7 +315,13 @@ export function MapOverlay({
   return (
     <div
       className={className}
-      style={{ display: 'flex', alignItems: 'flex-end', gap: GAP }}
+      style={{
+        display: 'flex',
+        alignItems: 'flex-end',
+        gap: GAP,
+        // Everything below draws in `currentColor`; left out, the page's.
+        ...(color ? { color } : {}),
+      }}
     >
       {hasButtons && (
         <div

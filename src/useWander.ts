@@ -1,7 +1,10 @@
 /**
- * Random walking. Each step is reported through `onStep`, which the caller
- * commits to the one listener position (`score.unplugged.listener`) — the
- * walk keeps no position of its own beyond the frame it is computing.
+ * Random walking, the same on web and React Native. Each step is reported
+ * through `onStep`; the walk keeps no position of its own beyond the frame
+ * it is computing. What the caller does with a step is the platform's:
+ * the web view commits each one to the listener position
+ * (`score.unplugged.listener`), the React Native view shows it as a local
+ * preview and drops it in `onStop`.
  */
 import { useEffect, useRef } from 'react';
 import {
@@ -18,7 +21,9 @@ export function useWander(
   enabled: boolean,
   listener: UnpluggedListener,
   instruments: readonly WanderInstrument[],
-  onStep: (next: UnpluggedListener) => void
+  onStep: (next: UnpluggedListener) => void,
+  /** Called when the walk ends: it is turned off, or the view unmounts. */
+  onStop?: () => void
 ): void {
   const listenerRef = useRef(listener);
   listenerRef.current = listener;
@@ -26,6 +31,8 @@ export function useWander(
   instrumentsRef.current = instruments;
   const onStepRef = useRef(onStep);
   onStepRef.current = onStep;
+  const onStopRef = useRef(onStop);
+  onStopRef.current = onStop;
 
   useEffect(() => {
     if (!enabled) return;
@@ -57,6 +64,7 @@ export function useWander(
     frame = requestAnimationFrame(tick);
     return () => {
       if (frame !== null) cancelAnimationFrame(frame);
+      onStopRef.current?.();
     };
   }, [enabled]);
 }

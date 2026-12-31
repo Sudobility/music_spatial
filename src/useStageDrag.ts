@@ -5,11 +5,19 @@
  * "preview": the hook holds no listener of its own. Commits coalesce into one
  * undo entry (see `setUnpluggedListenerCommand`), exactly like the walk and the
  * map drag.
+ *
+ * This is the web hook: it returns the pointer handlers to spread on the
+ * stage's element. React Native's (`useStageDrag.native.ts`) previews the
+ * turn locally and commits it once, on release.
  */
 import { useRef } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { listenerForStageDrag } from '@sudobility/music_spatial_core';
 import type { UnpluggedListener } from '@sudobility/music_types';
+import {
+  resolveStageDragOptions,
+  type StageDragOptions,
+} from './stageDragOptions';
 
 type DragStart = {
   readonly pointerId: number;
@@ -23,8 +31,11 @@ type DragStart = {
 export function useStageDrag(
   listener: UnpluggedListener,
   onMove: (next: UnpluggedListener) => void,
-  onStart?: () => void
+  options?: StageDragOptions | (() => void)
 ) {
+  const { enabled, onStart } = resolveStageDragOptions(options);
+  const enabledRef = useRef(enabled);
+  enabledRef.current = enabled;
   const listenerRef = useRef(listener);
   listenerRef.current = listener;
   const onMoveRef = useRef(onMove);
@@ -34,6 +45,7 @@ export function useStageDrag(
   const startRef = useRef<DragStart | null>(null);
 
   const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (!enabledRef.current) return;
     if (event.button !== 0 || startRef.current) return;
     const rect = event.currentTarget.getBoundingClientRect();
     startRef.current = {
