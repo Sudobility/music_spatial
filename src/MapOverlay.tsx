@@ -2,7 +2,7 @@
  * The 2D top-down arrangement view, ported from `music_app`'s original
  * "Unplugged" tab (`src/components/inspector/UnpluggedTab.tsx`) — same
  * drag mechanics, same exact-rotation handling. Position/rotation math
- * comes from `@sudobility/music_spatial_core` (`pixelFromPoint`/
+ * comes from the core, `./core` (`pixelFromPoint`/
  * `stageDeltaFromPixelDelta`/`bearingFromCenter`/`useThrottledCommit`), and
  * this component takes plain props rather than reaching into `music_app`'s
  * store — it's a standalone library with no store, no i18n and no theme of
@@ -31,7 +31,7 @@ import {
   useThrottledCommit,
   UNPLUGGED_RADIUS,
   type OverlayGeometry,
-} from '@sudobility/music_spatial_core';
+} from './core';
 import type {
   Track,
   UnpluggedListener,

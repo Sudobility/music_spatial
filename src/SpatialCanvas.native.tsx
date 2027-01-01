@@ -25,7 +25,7 @@ import { useCallback, useRef } from 'react';
 import { View } from 'react-native';
 import { Scene3D } from '@sudobility/ui/threed';
 import type { Scene3DHandle } from '@sudobility/ui/threed';
-import { STAGE_PALETTE } from '@sudobility/music_spatial_core';
+import { STAGE_PALETTE } from './core';
 import type { SpatialCanvasProps } from './SpatialCanvas.types';
 import { useLiveListener } from './useLiveListener';
 import { useStage } from './useStage';

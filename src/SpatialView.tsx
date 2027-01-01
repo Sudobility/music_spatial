@@ -8,7 +8,7 @@
  * did.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { facingTrackId, trackColors } from '@sudobility/music_spatial_core';
+import { facingTrackId, trackColors } from './core';
 import type { UnpluggedListener } from '@sudobility/music_types';
 import { SpatialCanvas } from './SpatialCanvas';
 import { MapOverlay, MAP_BUTTONS_WIDTH } from './MapOverlay';

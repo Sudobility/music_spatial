@@ -1,5 +1,9 @@
 # music_spatial — design spec (draft, for review)
 
+> Historical. `music_spatial_core`, named throughout, is now this package's
+> `src/core` (`@sudobility/music_spatial/core`); its spec is
+> [CORE-SPEC.md](./CORE-SPEC.md).
+
 Status: **draft, not implemented.** Nothing in `src/` is real yet — this
 document is the thing being reviewed before any of it is written. Where a
 decision genuinely needs the user's call rather than a default, it is marked
@@ -15,7 +19,7 @@ relative positions and lets the user rearrange them — this is the existing
 over as the overlay rather than an inspector tab.
 
 Companion packages:
-[`music_spatial_core`](../../music_spatial_core/docs/SPEC.md) is where
+[`music_spatial_core`](./CORE-SPEC.md) is where
 nearly all of the actual logic lives now — see "Architecture" below.
 [`music_spatial_rn`](../../music_spatial_rn/docs/SPEC.md) is the React
 Native equivalent, built on the same core, with its own native-rendering
@@ -34,7 +38,7 @@ duplicated." That undersold how much can actually be shared: `three` core
 (not `@react-three/fiber`) and React core (not `react-dom`/`react-native`)
 both run identically on web and native, so almost everything that isn't
 *mounting a Canvas* or *capturing raw input* has moved into a third package,
-[`music_spatial_core`](../../music_spatial_core/docs/SPEC.md), that this
+[`music_spatial_core`](./CORE-SPEC.md), that this
 package and `music_spatial_rn` both depend on and neither forks.
 
 This package's own job shrinks to:

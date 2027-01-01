@@ -8,7 +8,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Gesture } from 'react-native-gesture-handler';
-import { listenerForStageDrag } from '@sudobility/music_spatial_core';
+import { listenerForStageDrag } from './core';
 import type { UnpluggedListener } from '@sudobility/music_types';
 import {
   resolveStageDragOptions,

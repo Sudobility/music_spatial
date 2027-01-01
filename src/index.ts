@@ -1,6 +1,6 @@
 /**
  * @sudobility/music_spatial — the Spatial view on web and React Native: a
- * first-person wireframe stage built from `music_spatial_core`'s scene and
+ * first-person wireframe stage built from the core's (`./core`) scene and
  * drawn through `@sudobility/ui/threed` (WebGL on web, WebGPU on iOS,
  * Android and macOS; Direct3D `LineScene` on Windows for now), with the
  * arrangement map overlay, stage dragging, arrow keys and Wander.

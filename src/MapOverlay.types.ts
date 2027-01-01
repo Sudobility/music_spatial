@@ -1,5 +1,5 @@
 /** `MapOverlay`'s props: one interface for web and React Native. */
-import type { TrackColor } from '@sudobility/music_spatial_core';
+import type { TrackColor } from './core';
 import type {
   Track,
   UnpluggedListener,

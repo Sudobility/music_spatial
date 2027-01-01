@@ -1,0 +1,11 @@
+{
+  // The core (`./core`, src/core) on its own, with no DOM lib: it has to
+  // type-check for a target with no DOM (React Native, Node) as much as one
+  // with it. A DOM type or a platform import in src/core fails here.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2022"]
+  },
+  "include": ["src/core/**/*"],
+  "exclude": ["node_modules", "dist", "**/*.test.ts"]
+}

@@ -15,7 +15,7 @@ import {
   ICON_VIEWBOX,
   trackInstrumentIcon,
 } from '@sudobility/music_types';
-import { performerForTrack } from '@sudobility/music_spatial_core';
+import { performerForTrack } from './core';
 import type { InstrumentGlyphProps } from './InstrumentGlyph.types';
 
 /** A light grey that reads on the dark stage, as the map's default. */

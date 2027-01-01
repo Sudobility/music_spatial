@@ -50,7 +50,7 @@ import {
   FOG_NEAR,
   STAGE_PALETTE,
   type Vec3Tuple,
-} from '@sudobility/music_spatial_core';
+} from './core';
 import type { SpatialCanvasProps } from './SpatialCanvas.types';
 import {
   FAR_PLANE,

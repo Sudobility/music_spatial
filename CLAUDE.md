@@ -11,7 +11,9 @@ there is no runnable app here.
 
 It is the merge of the web `music_spatial` (0.0.48) and
 `@sudobility/music_spatial_rn` (0.0.52), which it replaces. Both platforms
-export the same names with the same props.
+export the same names with the same props. Since 0.2.0 it also holds what was
+`@sudobility/music_spatial_core` (0.0.41) as `src/core`, exported as
+`@sudobility/music_spatial/core`.
 
 ## Stack
 
@@ -27,7 +29,7 @@ export the same names with the same props.
   script. React Native is shipped `src/` (`"react-native": "./src/index.ts"`).
 - Tests: Vitest, three projects (web, native, windows), all in `jsdom`.
 - All the real logic (scene composition, geometry, movement, map math) lives in
-  the peer dep `@sudobility/music_spatial_core`; this package is a thin
+  `src/core` (the `./core` export); the rest of the package is a thin
   rendering + raw-input layer over it.
 
 ## Commands (verified against package.json)
@@ -36,7 +38,7 @@ export the same names with the same props.
 bun install            # needs GH_PACKAGES_READ_TOKEN (read:packages) for @sudobility scope
 bun run build          # tsc -p tsconfig.esm.json && node scripts/fix-esm-imports.mjs
 bun run test:unit      # vitest run (three projects)
-bun run typecheck      # tsc ×4: web, native, windows, tests
+bun run typecheck      # tsc ×5: web, core (no DOM lib), native, windows, tests
 bun run lint           # eslint src tests
 bun run format:check   # prettier --check src tests
 bun run verify         # format:check + typecheck + lint + test:unit + build (full gate; also prepublishOnly)
@@ -47,6 +49,54 @@ it from its working tree after every `bun install`:
 `../ui/scripts/dev-sync.sh ../ui .` (build `ui` first). The devDependency
 range is `>=0.0.7` only so that `bun install` resolves meanwhile; raise it to
 `>=0.0.8` once that is published.
+
+## The core: `src/core`, exported as `./core`
+
+The platform-agnostic engine, moved here from `music_spatial_core` with its
+file names and tests: `geometry` (model → merged `three` BufferGeometry),
+`scene` (Score + arrangement → instruments + camera), `project` (scene → 2D
+line segments), `movement`/`wander`/`facing` (listener behaviour),
+`map-math`/`stage-drag` (input geometry), `use-throttled-commit` (drag hook),
+`colors`, `voice-models`. Tests sit beside each module as `*.test.ts`.
+
+- **Exports.** `./core` is `types` → `dist/core/index.d.ts`, `react-native` →
+  `src/core/index.ts`, `import`/`default` → `dist/core/index.js`, the same
+  shape as the root. Its names are listed in `tests/core-names.ts`;
+  `tests/core.test.ts` fails on any other. **The root entry does not
+  re-export the core** (`tests/parity.test.ts` pins the root's nine names);
+  consumers import it from `@sudobility/music_spatial/core`.
+- **The core imports only its own files, `@sudobility/music_types`, `react`
+  and `three`.** Never `react-dom`, `react-native`, `@sudobility/ui`,
+  `three/webgpu`, a DOM global, or a file outside `src/core` (`../`). It has
+  to load in Node — the apps' tests and any server-side user import it.
+  `tests/core.test.ts` reads the files and asserts this;
+  `tsconfig.core.json` type-checks `src/core` with no DOM lib.
+- **The rest of the package imports the core relatively** (`./core`), never
+  by package name.
+- **Handedness / x-mirror.** The arrangement frame (music_types, map, audio
+  pan) is left-handed: +z ahead, **+x = listener's right**. three.js is
+  right-handed. `core/scene.ts` is the ONE place the two meet and it
+  **mirrors x** (positions, geometry, sign of every y/z rotation). Upstream
+  stays arrangement-space; don't re-mirror elsewhere.
+- **`core/project.ts` must agree with `core/scene.ts` to the last sign.** It
+  composes the same transforms using three's own `Matrix4`/`Euler` so the 2D
+  projection can't diverge from the GL view. Don't hand-roll rotation
+  matrices (same reasoning in `geometry.ts` for not baking poses into
+  vertices).
+- **`src/core/voice-models.generated.ts` is generated** from `assets/*.glb` —
+  regenerate with `bun run generate:voices`, never hand-edit.
+  `bun run export:instruments` writes `assets/instruments/*.glb` from the
+  music_types models; `core/instrument-models.test.ts` reads them back
+  through `scripts/glb-lines.ts`. `assets/` and `scripts/` are not published.
+- **`core/stage-drag.ts` uses `'worklet'` directives** so React Native can run
+  drag math on the UI thread. Keep those functions worklet-safe.
+- `movement`/`wander`/`facing` are pure and frame-rate-independent (take
+  `deltaSeconds`, injectable `rng`). Core tests pin the encoding — exact
+  expected transforms/segments; don't loosen assertions to pass.
+- **The core's tests are not type-checked** (`tsconfig.test.json` leaves
+  `src/core/**/*.test.ts` out, as `music_spatial_core` did): vitest runs
+  them. `instrument-models.test.ts` needs `node:fs`, and there is no
+  `@types/node` here.
 
 ## Platform files — one interface
 
@@ -164,10 +214,6 @@ Each platform does what it did before the merge:
   (`three/build/three.webgpu.js`, a Metro `resolveRequest`, as
   `music_app_rn/metro.config.js` has), so core's geometries and the WebGPU
   renderer share classes.
-- **`music_spatial_core` is inlined in `vitest.config.ts`** (`server.deps.inline`).
-  Core is compiled with extensionless relative imports, which Node's ESM
-  resolver refuses; inlining routes it through Vite. Do NOT "fix" core upstream
-  with `.js` extensions — that would make it the odd package in the family.
 - **`scripts/fix-esm-imports.mjs` is required after every build.** tsc (bundler
   resolution) emits extensionless specifiers that Node's ESM loader rejects; the
   script rewrites them in `dist`. It's idempotent and never fails on an
@@ -185,4 +231,7 @@ Each platform does what it did before the merge:
 
 `docs/SPEC.md` is the original web design spec and opens by calling itself
 "draft, not implemented" — that is historical, and it predates the merge. Trust
-the code and README over SPEC.md.
+the code and README over SPEC.md. `docs/CORE-SPEC.md` is the core's spec from
+`music_spatial_core`, as historical: it predates the
+`colors`/`wander`/`facing`/`stage-drag` modules and speaks of a separate
+package.

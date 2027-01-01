@@ -44,11 +44,8 @@ import {
   FOG_NEAR,
   STAGE_PALETTE,
   UNPLUGGED_RADIUS,
-} from '@sudobility/music_spatial_core';
-import type {
-  SpatialCamera,
-  SpatialInstrument,
-} from '@sudobility/music_spatial_core';
+} from './core';
+import type { SpatialCamera, SpatialInstrument } from './core';
 
 /** The listener's eye: clip planes, as core's projector (`project.ts`). */
 export const NEAR_PLANE = 0.05;

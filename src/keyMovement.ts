@@ -3,10 +3,7 @@
  * the part of key movement that is the same on web and React Native. The
  * hook that listens for the keys is `useKeyboardMovement`, per platform.
  */
-import {
-  stepListener,
-  type MovementInput,
-} from '@sudobility/music_spatial_core';
+import { stepListener, type MovementInput } from './core';
 import type { UnpluggedListener } from '@sudobility/music_types';
 
 export const KEY_TURN_DEG = 15;

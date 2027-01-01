@@ -23,7 +23,7 @@ import { Gesture } from 'react-native-gesture-handler';
 import { useSharedValue } from 'react-native-reanimated';
 import type { SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import { listenerForStageDrag } from '@sudobility/music_spatial_core';
+import { listenerForStageDrag } from './core';
 import type { UnpluggedListener } from '@sudobility/music_types';
 import {
   resolveStageDragOptions,

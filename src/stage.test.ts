@@ -5,7 +5,7 @@ import {
   cameraFor,
   instrumentSegmentCount,
   STAGE_PALETTE,
-} from '@sudobility/music_spatial_core';
+} from './core';
 import {
   effectiveUnpluggedArrangement,
   trackSpatialModel,

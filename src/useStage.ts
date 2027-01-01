@@ -26,7 +26,7 @@ import {
   useMemo,
   useRef,
 } from 'react';
-import { buildInstruments, cameraFor } from '@sudobility/music_spatial_core';
+import { buildInstruments, cameraFor } from './core';
 import type { UnpluggedListener } from '@sudobility/music_types';
 import type { SpatialCanvasProps } from './SpatialCanvas.types';
 import {

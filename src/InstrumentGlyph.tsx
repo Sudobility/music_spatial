@@ -13,7 +13,7 @@ import {
   ICON_VIEWBOX,
   ICON_STROKE_WIDTH,
 } from '@sudobility/music_types';
-import { performerForTrack } from '@sudobility/music_spatial_core';
+import { performerForTrack } from './core';
 import type { InstrumentGlyphProps } from './InstrumentGlyph.types';
 
 export function InstrumentGlyph({

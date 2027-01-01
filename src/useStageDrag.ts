@@ -12,7 +12,7 @@
  */
 import { useRef } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
-import { listenerForStageDrag } from '@sudobility/music_spatial_core';
+import { listenerForStageDrag } from './core';
 import type { UnpluggedListener } from '@sudobility/music_types';
 import {
   resolveStageDragOptions,

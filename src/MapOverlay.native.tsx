@@ -2,7 +2,7 @@
 /**
  * The 2D top-down arrangement view, ported from `music_app_rn`'s original
  * "Unplugged" tab (`src/features/inspector/UnpluggedTab.tsx`), with the math
- * and the drag throttle taken from `@sudobility/music_spatial_core`
+ * and the drag throttle taken from the core, `./core`
  * (`pixelFromPoint`/`pointFromPixel`/`bearingFromCenter`/
  * `useThrottledCommit`) instead of re-derived here. Plain props, no store,
  * no i18n, no theme: the host passes labels and its text colour.
@@ -45,7 +45,7 @@ import {
   UNPLUGGED_RADIUS,
   useThrottledCommit,
   type OverlayGeometry,
-} from '@sudobility/music_spatial_core';
+} from './core';
 import type {
   UnpluggedListener,
   UnpluggedPoint,

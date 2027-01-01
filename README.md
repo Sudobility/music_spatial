@@ -12,10 +12,12 @@ The 3D surface is [`@sudobility/ui/threed`](https://github.com/Sudobility/ui)'s
 (`react-native-webgpu`) on iOS, Android and macOS. Windows draws the same
 stage with `@sudobility/windows_canvas_rn`'s Direct3D `LineScene` for now.
 
-It is a thin rendering/input layer over
-[`@sudobility/music_spatial_core`](https://github.com/Sudobility/music_spatial_core),
-which holds all the platform-agnostic logic (scene composition, geometry,
-movement, map math). It replaces the separate `@sudobility/music_spatial_rn`.
+It is a thin rendering/input layer over its own **core** (`src/core`,
+exported as `@sudobility/music_spatial/core`), which holds all the
+platform-agnostic logic (scene composition, geometry, movement, map math) and
+imports neither React Native, the DOM nor a renderer. The core was the
+separate package `@sudobility/music_spatial_core`, which this one replaces, as
+it replaces `@sudobility/music_spatial_rn`.
 
 ## What it does
 
@@ -64,6 +66,26 @@ Also exported for direct use, on both platforms: `SpatialCanvas`,
 (`useKeyMovement` is the same hook), `listenerForArrowKey`, `useWander`, and
 their prop/option types. See `src/index.ts`.
 
+### The core: `@sudobility/music_spatial/core`
+
+```ts
+import { buildScene, stepListener, trackColors } from '@sudobility/music_spatial/core';
+```
+
+Everything `@sudobility/music_spatial_core` exported, under the same names
+with the same types: `buildScene` / `buildInstruments` / `cameraFor`,
+`buildInstrumentGeometry`, `projectScene` / `projectWorld`, `stepListener`,
+`stepWander` / `pickWanderTarget`, `facingTrackId`, `pixelFromPoint` /
+`pointFromPixel`, `listenerForStageDrag`, `trackColors`, `STAGE_PALETTE`,
+`performerForTrack`, `useThrottledCommit`, and their types. See
+`src/core/index.ts`. It needs only `@sudobility/music_types`, `react` and
+`three`, so it loads in Node (tests, a server) as well as in a browser or
+under Metro. The root entry does not re-export it: import the core from
+`/core`.
+
+Coming from `@sudobility/music_spatial_core`: change the import to
+`@sudobility/music_spatial/core` and drop the old dependency.
+
 ### One interface, two implementations
 
 The names and props are the same on web and React Native. What each platform
@@ -103,7 +125,6 @@ Consumers must provide these (ranges from `package.json`):
 | `react` | `>=18` (dev/tested on 19) | both |
 | `three` | `>=0.170` | both |
 | `@sudobility/ui` | `>=0.0.8` (`/threed`) | both |
-| `@sudobility/music_spatial_core` | `>=0.0.40` | both |
 | `@sudobility/music_types`, `@sudobility/types` | see `package.json` | both |
 | `react-dom` | `>=18` | web |
 | `react-native`, `react-native-gesture-handler`, `react-native-reanimated`, `react-native-worklets`, `react-native-svg`, `react-native-webgpu` | see `package.json` | React Native |
@@ -123,12 +144,14 @@ to "run" — this is a library consumed by a host app; verify changes via tests.
 bun run build          # tsc -p tsconfig.esm.json, then scripts/fix-esm-imports.mjs
 bun run test:unit      # vitest run (web, native and windows projects, jsdom)
 bun run test:watch     # vitest in watch mode
-bun run typecheck      # tsc --noEmit for the web, native, windows and test programs
+bun run typecheck      # tsc --noEmit for the web, core, native, windows and test programs
 bun run lint           # eslint src tests
 bun run format         # prettier --write src
 bun run format:check   # prettier --check src
 bun run verify         # format:check + typecheck + lint + test:unit + build
 bun run clean          # rimraf dist
+bun run generate:voices     # src/core/voice-models.generated.ts from assets/*.glb
+bun run export:instruments  # assets/instruments/*.glb from the music_types models
 ```
 
 `bun run verify` is the full gate and runs as `prepublishOnly`.
@@ -151,14 +174,18 @@ stand-ins for the native modules (`tests/stubs`). Tests cover the stage scene
 (one `LineSegments` per instrument, lit colours), the input hooks, each
 platform's `SpatialView` mounted whole, and that all three export the same
 names. Nothing is drawn: jsdom has no WebGL, and there is no device here. The
-heavy scene/geometry/math logic is tested once in `music_spatial_core`, which
-is inlined through Vite in `vitest.config.ts` (see the note there).
+heavy scene/geometry/math logic is tested in `src/core/*.test.ts` (web
+project), and `tests/core.test.ts` holds the core to its export list and to
+importing nothing but its own files, `music_types`, `react` and `three`.
 
 ## Layout
 
 ```
 src/
   index.ts                    # public exports, the same on every platform
+  core/                       # the engine (`./core`): scene, geometry, project,
+                              # movement, wander, facing, map-math, stage-drag,
+                              # colors, voice-models, use-throttled-commit
   *.types.ts                  # the one props interface of each component
   SpatialView(.native).tsx    # top-level composition (canvas + overlay + input)
   SpatialCanvas(.native).tsx  # the stage on Scene3D
@@ -175,7 +202,11 @@ src/
   *.test.ts
 tests/                        # parity, per-platform mounts, native stubs
 docs/SPEC.md                  # original design spec (historical)
+docs/CORE-SPEC.md             # the core's original design spec (historical)
+assets/                       # singer meshes and the instrument GLBs (not published)
 scripts/fix-esm-imports.mjs
+scripts/generate-voice-models.ts, export-instrument-models.ts, glb-*.ts,
+silhouette-icon.ts            # codegen for the core (run with bun)
 ```
 
 ## License

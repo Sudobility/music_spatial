@@ -12,7 +12,7 @@ import {
   stepWander,
   type WanderInstrument,
   type WanderState,
-} from '@sudobility/music_spatial_core';
+} from './core';
 import type { UnpluggedListener } from '@sudobility/music_types';
 
 const MAX_DELTA_SECONDS = 0.1;

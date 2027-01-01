@@ -15,7 +15,7 @@ import { useCallback, useRef } from 'react';
 import { ACESFilmicToneMapping } from 'three';
 import { Scene3D } from '@sudobility/ui/threed';
 import type { Scene3DHandle, Scene3DRenderer } from '@sudobility/ui/threed';
-import { STAGE_PALETTE } from '@sudobility/music_spatial_core';
+import { STAGE_PALETTE } from './core';
 import type { SpatialCanvasProps } from './SpatialCanvas.types';
 import { useStage } from './useStage';
 

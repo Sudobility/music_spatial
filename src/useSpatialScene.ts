@@ -17,7 +17,7 @@ import {
   cameraFor,
   effectiveUnpluggedArrangement,
   type SpatialScene,
-} from '@sudobility/music_spatial_core';
+} from './core';
 import { defaultUnpluggedListener } from '@sudobility/music_types';
 import type {
   EffectiveUnpluggedArrangement,

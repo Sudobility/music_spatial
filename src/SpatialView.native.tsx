@@ -19,7 +19,7 @@ import {
   effectiveUnpluggedArrangement,
   facingTrackId,
   trackColors,
-} from '@sudobility/music_spatial_core';
+} from './core';
 import type { UnpluggedListener } from '@sudobility/music_types';
 import { SpatialCanvas } from './SpatialCanvas';
 import { MapOverlay, MAP_BUTTONS_WIDTH } from './MapOverlay';

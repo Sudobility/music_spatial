@@ -7,16 +7,6 @@ import { defineConfig } from 'vitest/config';
 // Windows one (`X.windows.ts(x)` first). The native projects run in jsdom
 // too, against stand-ins for the native modules (tests/stubs): they prove
 // the React Native files compose and compute, not that anything is drawn.
-//
-// `music_spatial_core` is compiled by `tsc` with extensionless relative
-// imports (`from './geometry'`), the house style these packages share. Bun's
-// resolver accepts that; Node's ESM resolver, which vitest hands bare
-// dependencies to, refuses it with "Cannot find module .../dist/geometry".
-// Inlining routes it through Vite instead. `music_types` is bundled with
-// extensions and needs nothing. Don't "fix" this upstream with `.js`
-// extensions: that would make core the one package in the family built
-// differently.
-const inline = [/@sudobility\/music_spatial_core/];
 
 const stub = (name: string) =>
   fileURLToPath(new URL(`./tests/stubs/${name}.ts`, import.meta.url));
@@ -40,7 +30,6 @@ const withSuffixes = (...suffixes: string[]) => [
 const shared = {
   environment: 'jsdom',
   globals: false,
-  server: { deps: { inline } },
 } as const;
 
 export default defineConfig({
