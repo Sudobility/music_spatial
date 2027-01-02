@@ -1,6 +1,6 @@
 {
   "name": "@sudobility/music_spatial",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "First-person 3D 'Spatial' stage view for Moosiac scores on web and React Native — wireframe instrument models drawn with three.js through @sudobility/ui/threed (WebGL on web, WebGPU on iOS/Android/macOS, Direct3D on Windows), arrangement map overlay, stage dragging, movement. Its platform-agnostic engine (scene, geometry, movement, map math) is the ./core subpath.",
   "type": "module",
   "main": "./dist/index.js",
@@ -43,10 +43,10 @@
     "prepublishOnly": "bun run clean && bun run verify"
   },
   "peerDependencies": {
-    "@sudobility/music_types": "^0.13.75",
+    "@sudobility/music_types": "^0.13.76",
     "@sudobility/types": "^1.11.3",
-    "@sudobility/ui": ">=0.0.13",
-    "@sudobility/windows_canvas_rn": "^0.2.16",
+    "@sudobility/ui": ">=0.0.15",
+    "@sudobility/windows_canvas_rn": "^0.2.17",
     "react": ">=18",
     "react-dom": ">=18",
     "react-native": ">=0.74",
@@ -85,10 +85,11 @@
   },
   "devDependencies": {
     "@eslint/js": "~10.0.1",
-    "@sudobility/music_types": "^0.13.75",
-    "@sudobility/ui": ">=0.0.13",
-    "@sudobility/windows_canvas_rn": "^0.2.16",
+    "@sudobility/music_types": "^0.13.76",
+    "@sudobility/ui": ">=0.0.15",
+    "@sudobility/windows_canvas_rn": "^0.2.17",
     "@testing-library/react": "~16.3.3",
+    "@types/node": "~26.6.12",
     "@types/react": "~19.3.0",
     "@types/three": "~0.186.0",
     "@typescript-eslint/eslint-plugin": "~8.72.0",

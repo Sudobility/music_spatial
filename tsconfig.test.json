@@ -1,13 +1,13 @@
 {
-  // The tests, which no other program includes.
+  // The tests, which no other program includes: the package's own (tests/)
+  // and the ones beside the source, src/core's among them.
   //
-  // src/core's own tests are left out, as they were in music_spatial_core
-  // (its tsconfig excluded them and it had no test program): vitest runs
-  // them, `tsc` does not. `instrument-models.test.ts` reads files through
-  // `node:fs` and `scripts/glb-lines.ts`, and this package has no
-  // `@types/node`.
+  // Node's types are for this program alone. `instrument-models.test.ts`
+  // reads the model files through `node:fs`, and `scripts/glb-lines.ts`
+  // (which it imports) reads a GLB into a `Buffer`; nothing the package
+  // ships may name a Node global, so no other program lists them.
   "extends": "./tsconfig.json",
-  "compilerOptions": { "rootDir": "." },
+  "compilerOptions": { "rootDir": ".", "types": ["node"] },
   "include": ["src/**/*.test.ts", "tests/**/*"],
-  "exclude": ["node_modules", "dist", "src/core/**/*.test.ts"]
+  "exclude": ["node_modules", "dist"]
 }

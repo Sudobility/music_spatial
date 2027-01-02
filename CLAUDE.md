@@ -93,10 +93,12 @@ line segments), `movement`/`wander`/`facing` (listener behaviour),
 - `movement`/`wander`/`facing` are pure and frame-rate-independent (take
   `deltaSeconds`, injectable `rng`). Core tests pin the encoding — exact
   expected transforms/segments; don't loosen assertions to pass.
-- **The core's tests are not type-checked** (`tsconfig.test.json` leaves
-  `src/core/**/*.test.ts` out, as `music_spatial_core` did): vitest runs
-  them. `instrument-models.test.ts` needs `node:fs`, and there is no
-  `@types/node` here.
+- **The core's tests are type-checked with every other test**
+  (`tsconfig.test.json`, the last program of `bun run typecheck`). That
+  program alone has Node's types (`"types": ["node"]`, `@types/node` a
+  devDependency): `instrument-models.test.ts` reads the models through
+  `node:fs` and `scripts/glb-lines.ts`. Nothing shipped may name a Node
+  global, so no other program lists them.
 
 ## Platform files — one interface
 
